@@ -1,0 +1,399 @@
+import { useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { X, MapPin, Clock, Users, Star, Check } from "lucide-react";
+import soccerFieldImage from "@/assets/soccer-field.jpg";
+import type { Event } from "./PlayerAccount";
+
+interface EventDialogProps {
+  event: Event;
+  onClose: () => void;
+  onSignUp: (eventId: string) => void;
+  isSignedUp: boolean;
+}
+
+export const EventDialog = ({ event, onClose, onSignUp, isSignedUp }: EventDialogProps) => {
+  const [showConfirmation, setShowConfirmation] = useState(false);
+
+  const handleSignUp = () => {
+    if (!isSignedUp) {
+      onSignUp(event.id);
+      setShowConfirmation(true);
+      
+      // Auto close confirmation after 2 seconds
+      setTimeout(() => {
+        setShowConfirmation(false);
+        onClose();
+      }, 2000);
+    }
+  };
+
+  return (
+    <Dialog open={true} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg mx-4 p-0 gap-0 max-h-[90vh] overflow-hidden">
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-lg bg-soccer-black/80 backdrop-blur-sm flex items-center justify-center text-soccer-white hover:bg-soccer-black soccer-nav-transition"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        
+        {/* Large Sign Up Button at top */}
+        {!showConfirmation ? (
+          <div className="p-4 bg-soccer-white border-b">
+            <Button 
+              onClick={handleSignUp}
+              disabled={isSignedUp}
+              size="lg"
+              className="w-full text-lg py-4"
+            >
+              {isSignedUp ? "Already Signed Up" : "Sign Up for Event"}
+            </Button>
+          </div>
+        ) : (
+          <div className="p-4 bg-success border-b">
+            <div className="flex items-center justify-center gap-3 text-success-foreground">
+              <div className="w-8 h-8 rounded-full bg-success-foreground/20 flex items-center justify-center">
+                <Check className="w-5 h-5" />
+              </div>
+              <span className="font-semibold text-lg">Successfully signed up!</span>
+            </div>
+          </div>
+        )}
+        
+        {/* Event image */}
+        <div className="aspect-video relative overflow-hidden">
+          <img 
+            src={soccerFieldImage} 
+            alt={event.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        
+        {/* Event details */}
+        <div className="p-6 overflow-y-auto">
+          <div className="flex items-start justify-between mb-4">
+            <h2 className="text-2xl font-bold">{event.title}</h2>
+            <Badge variant={event.dropInAllowed ? "default" : "secondary"}>
+              Drop-In: {event.dropInAllowed ? "Yes" : "No"}
+            </Badge>
+          </div>
+          
+          <div className="space-y-3 mb-6">
+            <div className="flex items-center gap-3">
+              <MapPin className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <div className="font-medium">{event.location}</div>
+                <div className="text-sm text-muted-foreground">{event.address}</div>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5 text-muted-foreground" />
+              <span className="font-medium">{event.date} • {event.time}</span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Users className="w-5 h-5 text-muted-foreground" />
+              <span>{event.ageBracket}</span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Star className="w-5 h-5 fill-current text-yellow-500" />
+              <span>{event.rating} stars • {event.distance}mi away</span>
+            </div>
+          </div>
+          
+          <div className="mb-6">
+            <h3 className="font-semibold mb-2">Event Description</h3>
+            <p className="text-muted-foreground">
+              {event.description}
+            </p>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+
+
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MapPin, Clock, Users, Star } from "lucide-react";
+import soccerFieldImage from "@/assets/soccer-field.jpg";
+import type { Event } from "./PlayerAccount";
+
+interface PlayTabProps {
+  onEventClick: (event: Event) => void;
+  signedUpEvents: Set<string>;
+}
+
+export const PlayTab = ({ onEventClick, signedUpEvents }: PlayTabProps) => {
+  const [distanceFilter, setDistanceFilter] = useState<string>("all");
+  const [ratingFilter, setRatingFilter] = useState<string>("all");
+
+  // Mock events data with addresses and time ranges
+  const events: Event[] = [
+    {
+      id: '2',
+      title: 'Coach led Practice',
+      location: 'Riverside Sports Complex',
+      time: '4:30 PM - 6:00 PM',
+      date: 'Tomorrow',
+      description: 'Structured training session focusing on passing and positioning. Professional coaching staff will guide players through drills.',
+      ageBracket: 'U14-U16',
+      dropInAllowed: false,
+      image: soccerFieldImage,
+      distance: 1.8,
+      rating: 4.8,
+      address: '123 Riverside Drive, Town Center'
+    },
+    {
+      id: '1',
+      title: 'Casual Scrimmage: 11v11',
+      location: 'Central Park Soccer Field',
+      time: '6:00 PM - 8:00 PM',
+      date: 'Today',
+      description: 'Friendly 11v11 match for players of all skill levels. Bring water and shin guards.',
+      ageBracket: 'U16-U18',
+      dropInAllowed: true,
+      image: soccerFieldImage,
+      distance: 2.3,
+      rating: 4.5,
+      address: '456 Central Park Ave, Downtown'
+    },
+    {
+      id: '3',
+      title: 'Casual Scrimmage: 3v3',
+      location: 'Downtown Sports Center',
+      time: '7:00 PM - 9:00 PM',
+      date: 'Friday',
+      description: 'Fast-paced 3v3 games. Great for improving ball control and quick thinking.',
+      ageBracket: 'U12-U14',
+      dropInAllowed: true,
+      image: soccerFieldImage,
+      distance: 4.2,
+      rating: 4.2,
+      address: '789 Sports Complex Blvd, East Side'
+    }
+  ];
+
+  const filteredEvents = events.filter(event => {
+    const distanceMatch = distanceFilter === "all" || 
+      (distanceFilter === "1" && event.distance <= 1) ||
+      (distanceFilter === "3" && event.distance <= 3) ||
+      (distanceFilter === "5" && event.distance <= 5);
+    
+    const ratingMatch = ratingFilter === "all" || 
+      (ratingFilter === "4" && event.rating >= 4) ||
+      (ratingFilter === "4.5" && event.rating >= 4.5);
+    
+    return distanceMatch && ratingMatch;
+  });
+
+  return (
+    <div className="bg-soccer-black text-soccer-white min-h-screen">
+      {/* Header */}
+      <div className="p-6 pb-4">
+        <h1 className="text-4xl font-bold mb-6 text-center" style={{ fontFamily: 'inherit' }}>Play</h1>
+        
+        {/* Filter Toggle */}
+        <div className="flex justify-center mb-6">
+          <div className="bg-soccer-white rounded-full p-1 flex">
+            <button
+              onClick={() => setDistanceFilter("date")}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                distanceFilter === "date" 
+                  ? "bg-soccer-black text-soccer-white" 
+                  : "text-soccer-black hover:bg-gray-100"
+              }`}
+            >
+              Most Upcoming
+            </button>
+            <button
+              onClick={() => setDistanceFilter("distance")}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                distanceFilter === "distance" 
+                  ? "bg-soccer-black text-soccer-white" 
+                  : "text-soccer-black hover:bg-gray-100"
+              }`}
+            >
+              Closest Distance
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Events list */}
+      <div className="px-4 space-y-3">
+        {filteredEvents.map((event) => (
+          <div 
+            key={event.id}
+            className="bg-soccer-white rounded-lg overflow-hidden cursor-pointer hover:shadow-lg soccer-nav-transition"
+            onClick={() => onEventClick(event)}
+          >
+            {/* White bar with location */}
+            <div className="bg-soccer-white text-soccer-black px-4 py-2 border-b border-gray-200">
+              <h3 className="font-bold text-lg">{event.location}</h3>
+            </div>
+            
+            {/* Main content */}
+            <div className="flex">
+              {/* Left side - Square image */}
+              <div className="w-24 h-24 bg-muted flex-shrink-0">
+                <img 
+                  src={event.image} 
+                  alt={event.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              
+              {/* Right side - Event details */}
+              <div className="flex-1 p-3 text-soccer-black">
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="font-semibold text-base">{event.title}</h4>
+                  <Badge variant={event.dropInAllowed ? "default" : "secondary"} className="text-xs">
+                    Drop-In: {event.dropInAllowed ? "Yes" : "No"}
+                  </Badge>
+                </div>
+                
+                <div className="space-y-1 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-medium">{event.date} • {event.time}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">{event.address}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">{event.ageBracket}</span>
+                  </div>
+                </div>
+                
+                <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
+                  {event.description}
+                </p>
+                
+                {signedUpEvents.has(event.id) && (
+                  <div className="mt-2">
+                    <span className="bg-success text-success-foreground px-2 py-1 rounded-md text-xs font-medium">
+                      Signed Up
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
+
+import { useState } from "react";
+import { PlayTab } from "./PlayTab";
+import { ProfileTab } from "./ProfileTab";
+import { EventDialog } from "./EventDialog";
+
+export interface Event {
+  id: string;
+  title: string;
+  location: string;
+  time: string;
+  date: string;
+  description: string;
+  ageBracket: string;
+  dropInAllowed: boolean;
+  image: string;
+  distance: number;
+  rating: number;
+  address: string;
+}
+
+export const PlayerAccount = () => {
+  const [activeTab, setActiveTab] = useState<'play' | 'profile'>('play');
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [signedUpEvents, setSignedUpEvents] = useState<Set<string>>(new Set());
+
+  const handleEventClick = (event: Event) => {
+    setSelectedEvent(event);
+  };
+
+  const handleSignUp = (eventId: string) => {
+    setSignedUpEvents(prev => new Set(prev).add(eventId));
+  };
+
+  const handleCloseDialog = () => {
+    setSelectedEvent(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Main content area */}
+      <div className="flex-1 pb-16">
+        {activeTab === 'play' && (
+          <PlayTab 
+            onEventClick={handleEventClick}
+            signedUpEvents={signedUpEvents}
+          />
+        )}
+        {activeTab === 'profile' && <ProfileTab />}
+      </div>
+      
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-primary border-t border-border">
+        <div className="flex">
+          <button
+            onClick={() => setActiveTab('play')}
+            className={`flex-1 flex flex-col items-center py-3 space-y-1 soccer-nav-transition ${
+              activeTab === 'play' 
+                ? 'text-primary-foreground' 
+                : 'text-primary-foreground/60 hover:text-primary-foreground'
+            }`}
+          >
+            <div className="w-6 h-6 rounded-full border-2 border-current flex items-center justify-center">
+              <div className="w-2 h-2 bg-current rounded-full"></div>
+            </div>
+            <span className="text-xs font-medium">Play</span>
+          </button>
+          
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`flex-1 flex flex-col items-center py-3 space-y-1 soccer-nav-transition ${
+              activeTab === 'profile' 
+                ? 'text-primary-foreground' 
+                : 'text-primary-foreground/60 hover:text-primary-foreground'
+            }`}
+          >
+            <div className="w-6 h-6 rounded-full bg-current flex items-center justify-center">
+              <div className="w-3 h-4 bg-primary rounded-full"></div>
+            </div>
+            <span className="text-xs font-medium">Profile</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Event Dialog */}
+      {selectedEvent && (
+        <EventDialog
+          event={selectedEvent}
+          onClose={handleCloseDialog}
+          onSignUp={handleSignUp}
+          isSignedUp={signedUpEvents.has(selectedEvent.id)}
+        />
+      )}
+    </div>
+  );
+};
